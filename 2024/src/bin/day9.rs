@@ -1,4 +1,4 @@
-use std::{fmt::Display, iter};
+use std::{fmt::Display, iter, ops::Range};
 
 fn main() {
     println!(
@@ -10,6 +10,13 @@ fn main() {
 fn solve_a(input: &str) -> u64 {
     let mut puzzle = parse(input);
     puzzle.frag();
+    puzzle.checksum()
+}
+
+fn solve_b(input: &str) -> u64 {
+    let mut puzzle = parse(input);
+    println!("{puzzle}");
+    puzzle.defrag();
     puzzle.checksum()
 }
 
@@ -65,6 +72,24 @@ impl Puzzle {
         }
     }
 
+    fn defrag(&mut self) {
+        dbg!(self.first_free(2));
+    }
+
+    fn first_free(&self, len: usize) -> Option<Range<usize>> {
+        let mut start = 0;
+        for i in 0..self.blocks.len() {
+            if self.blocks[i].is_free() {
+                if i - start >= len {
+                    return Some(start..i + 1);
+                }
+            } else {
+                start = i + 1;
+            }
+        }
+        None
+    }
+
     fn checksum(&self) -> u64 {
         self.blocks
             .iter()
@@ -83,6 +108,12 @@ fn sample_a() {
     let mut puzzle = parse(input);
     puzzle.frag();
     assert_eq!(puzzle.checksum(), 1928);
+}
+
+#[test]
+fn sample_b() {
+    let input = r"2333133121414131402";
+    assert_eq!(solve_b(input), 2858);
 }
 
 impl Display for Block {
